@@ -3,6 +3,7 @@ version: 1.0.0
 main: ru.mikstudos.mikresourcepack.MikResourcePack
 api-version: '1.21.11'
 author: MikStudos
+softdepend: [PlaceholderAPI]
 description: Hosts and sends the Mcelent server resource pack.
 commands:
   mikrpack:
