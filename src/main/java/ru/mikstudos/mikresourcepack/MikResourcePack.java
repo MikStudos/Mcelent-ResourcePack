@@ -9,6 +9,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import org.bukkit.OfflinePlayer;
+import java.util.Map;
+import java.util.HashMap;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
@@ -24,6 +28,12 @@ public final class MikResourcePack extends JavaPlugin implements Listener {
         zip = getDataFolder().toPath().resolve(getConfig().getString("resource-pack.file", "resourcepack.zip"));
         try { Files.createDirectories(getDataFolder().toPath()); } catch (IOException e) { getLogger().severe(e.getMessage()); }
         getServer().getPluginManager().registerEvents(this, this);
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new McelentExpansion(this).register();
+            getLogger().info("Mcelent rank placeholders registered.");
+        } else {
+            getLogger().warning("PlaceholderAPI not found; rank placeholders are disabled.");
+        }
         startHttp();
         getLogger().info("MikResourcePack enabled. Put resourcepack.zip in the plugin folder.");
     }
@@ -74,4 +84,22 @@ public final class MikResourcePack extends JavaPlugin implements Listener {
     }
 
     @Override public void onDisable() { if (http != null) http.stop(0); }
+
+    private static final class McelentExpansion extends PlaceholderExpansion {
+        private final MikResourcePack plugin;
+        private final Map<String, String> glyphs = new HashMap<>();
+
+        McelentExpansion(MikResourcePack plugin) {
+            this.plugin = plugin;
+            String[] ranks = {"igrok","vip","pro","titan","amethyst","gold","skeleton","geroy","dobry","zeus","ser","minister","mrbro","glavpom","mlpom","stpom","mlmoder","moder","stmoder","bog","podpischik","mladmin","admin","stadmin","sovladelec","vladelec","mechnik"};
+            for (int i = 0; i < ranks.length; i++) glyphs.put(ranks[i], String.valueOf((char)(0xE000 + i)));
+        }
+        @Override public String getIdentifier() { return "mcelent_pack"; }
+        @Override public String getAuthor() { return "MikStudos"; }
+        @Override public String getVersion() { return plugin.getDescription().getVersion(); }
+        @Override public boolean persist() { return true; }
+        @Override public String onRequest(OfflinePlayer player, String params) {
+            return glyphs.getOrDefault(params.toLowerCase(java.util.Locale.ROOT), "");
+        }
+    }
 }
